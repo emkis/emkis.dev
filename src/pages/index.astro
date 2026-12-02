@@ -1,43 +1,58 @@
 ---
-import ArticleList from '@/components/article-list/article-list.astro'
-import ArticleListItem from '@/components/article-list/article-listitem.astro'
-import Footer from '@/components/footer/footer.astro'
-import AnalyticsLoader from '@/components/head/analytics-loader.astro'
-import IconLoader from '@/components/head/icon-loader.astro'
-import MetaBase from '@/components/head/meta-base.astro'
-import MetaDescription from '@/components/head/meta-description.astro'
-import MetaOpenGraph from '@/components/head/meta-open-graph.astro'
-import MetaTitle from '@/components/head/meta-title.astro'
-import StylesLoader from '@/components/head/styles-loader.astro'
-import TypographyLoader from '@/components/head/typography-loader.astro'
-import Heading from '@/components/heading/heading.astro'
-import NavBar from '@/components/navbar/navbar.astro'
-import Stack from '@/components/stack/stack.astro'
-import Text from '@/components/text/text.astro'
-import { getSortedArticles } from '@/content/articles'
-import ContainContent from '@/layouts/contain-content.astro'
-import DefaultLayout from '@/layouts/default-layout.astro'
-import { metadata } from '@/metadata'
+import {
+  AnalyticsLoader,
+  ContainContent,
+  Footer,
+  IconLoader,
+  MetaBase,
+  MetaDescription,
+  MetaOpenGraph,
+  MetaTitle,
+  metadata,
+  NavBar,
+  PersonStructuredData,
+  ViewTransitionsLoader,
+} from '@/shell'
+import {
+  ArrowIcon,
+  Fonts,
+  GlobalStyles,
+  Heading,
+  SectionStack,
+  Stack,
+  Text,
+} from '@/ui'
+import {
+  ArticleList,
+  ArticleListItem,
+  getArticlePathname,
+  getSortedArticles,
+} from '@/writing'
 
 const articles = await getSortedArticles()
+const latestArticlesCount = 3
+const latestArticles = articles.slice(0, latestArticlesCount)
+const hasMoreArticles = articles.length > latestArticlesCount
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
     <AnalyticsLoader />
-    <StylesLoader />
-		<TypographyLoader />
+    <GlobalStyles />
+    <ViewTransitionsLoader />
+		<Fonts />
     <IconLoader />
 		<MetaBase />
 		<MetaTitle />
 		<MetaDescription description={metadata.description} />
 		<MetaOpenGraph type="website" title={metadata.title} description={metadata.description} />
+		<PersonStructuredData />
 	</head>
 	<body>
 	  <ContainContent>
   	  <NavBar />
-  		<DefaultLayout as="main">
+  		<SectionStack as="main">
         <Stack as="section" spacing="8px">
           <Heading level="1">Nicolas Jardim</Heading>
           <Text color="secondary" as="h2">
@@ -50,35 +65,43 @@ const articles = await getSortedArticles()
             About me
           </Heading>
           <Text as="p">
-            I build stable Frontend applications that last.
+            I build frontend systems that last.
             <br>
-            My background is crafting user-facing UIs for web and mobile, with a strong focus on quality and detail. I care as much about how things look, as how they are built to scale over time. By thinking deeply about API design, trade-offs, and architecture, I help products to move fast, maintain quality, and evolve with confidence.
+            My background is crafting user-facing UIs for web and mobile, with a focus on quality and detail. I care as much about how things look, as how they are built to scale over time. I think about software design, trade-offs, and architecture. That attention helps products move fast, maintain quality, and evolve with confidence.
           </Text>
         </Stack>
 
         <Stack as="section" spacing="16px">
-          <Heading level="4" as="h2">
+          <Heading level="4" as="h2" id="latest-writing-heading">
             Latest writing
           </Heading>
-          <ArticleList>
-            {articles.map((post) => (
-              <ArticleListItem
-                variant="long"
-                publishedAt={new Date(post.data.published_at)}
-                color={post.data.color}
-                pathname={`/writing/${post.id}`}
-              >
-                {post.data.title}
-              </ArticleListItem>
-            ))}
-          </ArticleList>
+          <Stack spacing="4px">
+            <ArticleList aria-labelledby="latest-writing-heading">
+              {latestArticles.map((post) => (
+                <ArticleListItem
+                  variant="long"
+                  publishedAt={new Date(post.data.published_at)}
+                  color={post.data.color}
+                  pathname={getArticlePathname(post)}
+                >
+                  {post.data.title}
+                </ArticleListItem>
+              ))}
+            </ArticleList>
+            {hasMoreArticles && (
+              <Text as="a" href="/writing" color="secondary" size="small" class="browse-all-link">
+                Browse all articles
+                <ArrowIcon direction="up-right" />
+              </Text>
+            )}
+          </Stack>
         </Stack>
 
         <Stack as="section" spacing="24px">
           <Heading level="4" as="h2">
             Things I believe
           </Heading>
-          <ol class="beliefs" role="list">
+          <ol class="beliefs" role="list" aria-label="Things I believe">
             <li class="belief">
               <blockquote>
                 <Text>The magic is in the details</Text>
@@ -103,20 +126,29 @@ const articles = await getSortedArticles()
                 </Text>
               </blockquote>
             </li>
-            <li class="belief">
-              <blockquote>
-                <Text>Small teams ship faster</Text>
-              </blockquote>
-            </li>
           </ol>
         </Stack>
-      </DefaultLayout>
+      </SectionStack>
       <Footer />
 		</ContainContent>
 	</body>
 </html>
 
 <style>
+.browse-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  flex-shrink: 0;
+  color: var(--slate-9);
+  transition: color 150ms ease;
+
+  &:hover {
+    color: var(--slate-12);
+  }
+}
+
 .beliefs {
   list-style: none;
   padding: 0;
@@ -137,9 +169,9 @@ const articles = await getSortedArticles()
   &::before {
     content: "“";
     position: absolute;
-    font-family: "Merriweather", serif;
+    font-family: var(--font-heading);
     font-size: 3rem; /* 48px */
-    font-weight: 700;
+    font-weight: var(--font-heading-weight);
     top: 0;
     left: 0;
     height: 100%;

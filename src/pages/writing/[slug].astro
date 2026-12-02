@@ -1,20 +1,25 @@
 ---
 import { render } from 'astro:content'
-import Footer from '@/components/footer/footer.astro'
-import AnalyticsLoader from '@/components/head/analytics-loader.astro'
-import IconLoader from '@/components/head/icon-loader.astro'
-import MetaBase from '@/components/head/meta-base.astro'
-import MetaDescription from '@/components/head/meta-description.astro'
-import MetaOpenGraph from '@/components/head/meta-open-graph.astro'
-import MetaStructuredData from '@/components/head/meta-structured-data.astro'
-import MetaTitle from '@/components/head/meta-title.astro'
-import StylesLoader from '@/components/head/styles-loader.astro'
-import TypographyLoader from '@/components/head/typography-loader.astro'
-import Heading from '@/components/heading/heading.astro'
-import NavBar from '@/components/navbar/navbar.astro'
-import Text from '@/components/text/text.astro'
-import { type Article, getSortedArticles } from '@/content/articles'
-import ContainContent from '@/layouts/contain-content.astro'
+import {
+  AnalyticsLoader,
+  ContainContent,
+  Footer,
+  IconLoader,
+  MetaBase,
+  MetaDescription,
+  MetaMarkdownAlternate,
+  MetaOpenGraph,
+  MetaTitle,
+  NavBar,
+  ViewTransitionsLoader,
+} from '@/shell'
+import { Fonts, GlobalStyles, Heading, Text } from '@/ui'
+import {
+  type Article,
+  getArticlePathname,
+  getSortedArticles,
+  StructuredData,
+} from '@/writing'
 import './article.css'
 
 // biome-ignore lint/style/useExportsLast: Astro requires this export
@@ -49,12 +54,14 @@ const formatDate = new Intl.DateTimeFormat('en', {
 <html lang="en">
 	<head>
 		<AnalyticsLoader />
-		<StylesLoader />
-		<TypographyLoader />
+		<GlobalStyles />
+		<ViewTransitionsLoader />
+		<Fonts />
 		<IconLoader />
 		<MetaBase />
 		<MetaTitle title={article.data.title} />
 		<MetaDescription description={article.data.description} />
+		<MetaMarkdownAlternate href={`${getArticlePathname(article)}.md`} />
 		<MetaOpenGraph
 		  type="article"
 		  title={article.data.title}
@@ -62,7 +69,7 @@ const formatDate = new Intl.DateTimeFormat('en', {
 		  publishedAt={article.data.published_at}
 		  updatedAt={article.data.updated_at}
 		/>
-		<MetaStructuredData
+		<StructuredData
 		  title={article.data.title}
 		  description={article.data.description}
 		  publishedAt={article.data.published_at}
@@ -97,7 +104,7 @@ const formatDate = new Intl.DateTimeFormat('en', {
 
 <style>
   .article-header {
-    padding-top: 176px;
+    padding-top: var(--space-section);
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -117,7 +124,8 @@ const formatDate = new Intl.DateTimeFormat('en', {
     margin: 8px 0 0;
   }
 
-  @media (min-width: 786.69px) {
+  /* Desktop breakpoint, see typography.css */
+  @media (min-width: 45rem) {
     .article-meta {
       flex-direction: row;
       align-items: center;

@@ -1,0 +1,22 @@
+---
+import type { HTMLTag, Polymorphic } from 'astro/types'
+
+type Props<Tag extends HTMLTag = 'div'> = Polymorphic<{ as: Tag }>
+
+const { as, class: className, ...restProps } = Astro.props
+const Element = as || 'div'
+---
+
+<Element {...restProps} class:list={["section-stack", className]}>
+  <slot />
+</Element>
+
+<style>
+.section-stack {
+  --spacing: var(--space-section);
+  display: grid;
+  gap: var(--spacing);
+  padding-block: var(--spacing);
+  align-content: start;
+}
+</style>

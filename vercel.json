@@ -1,12 +1,13 @@
 {
-  "rewrites": [
+  "headers": [
     {
-      "source": "/js/script.js",
-      "destination": "https://plausible.io/js/pa-xHXH1x-ivR5BEt8JB1vgi.js"
-    },
-    {
-      "source": "/api/event",
-      "destination": "https://plausible.io/api/event"
+      "source": "/writing/(.*)\\.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
+      ]
     }
   ]
 }

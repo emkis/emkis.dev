@@ -1,0 +1,43 @@
+/**
+ * Fluid sizes: each level shrinks on small screens and grows up to its
+ * desktop size, so headings don't take over the viewport on phones.
+ */
+.heading {
+  font-family: var(--font-heading);
+  font-optical-sizing: auto;
+  font-weight: var(--font-heading-weight);
+  font-style: normal;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.level-1 {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3rem); /* 36–48px */
+}
+
+.level-2 {
+  font-size: clamp(1.625rem, 1.35rem + 1.3vw, 2.125rem); /* 26–34px */
+}
+
+.level-3 {
+  font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.625rem); /* 22–26px */
+}
+
+.level-4 {
+  font-size: 1.25rem; /* 20px */
+}
+
+.level-5 {
+  font-size: 1.125rem; /* 18px */
+  letter-spacing: 0;
+}
+
+.color-primary {
+  color: var(--slate-12);
+}
+
+.color-secondary {
+  color: var(--slate-11);
+}
